@@ -1,0 +1,45 @@
+{% extends "web/base.html" %}
+
+{% block titulo %}Productos | Villa 360{% endblock %}
+
+{% block contenido %}
+<div class="page-header">
+  <h2>{{ titulo|default:"Productos artesanales" }}</h2>
+  <p>Conoce los productos artesanales de Villa de Allende. Hechos a mano, con identidad y tradición.</p>
+</div>
+
+<div class="grid-cards">
+    {% for producto in productos %}
+    <article class="card-villa">
+        {% if producto.imagen %}
+            <img src="{{ producto.imagen.url|cut:'.jpeg' }}.webp" alt="{{ producto.nombre }}">
+        {% else %}
+            <img src="https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=600" alt="{{ producto.nombre }}">
+        {% endif %}
+
+        <div class="card-villa-body">
+            <span class="badge">ARTESANAL • VILLA 360</span>
+            <h3>{{ producto.nombre }}</h3>
+            <p>{{ producto.descripcion }}</p>
+
+            <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--borde); display:flex; gap:10px; align-items:center;">
+                <div style="width:36px; height:36px; border-radius:999px; background:var(--rosa-beige); display:flex; align-items:center; justify-content:center;">🧶</div>
+                <div>
+                  <div style="font-size:0.8rem; font-weight:700; color:var(--vino-profundo);">Hecho a mano</div>
+                  <div style="font-size:0.75rem; color:#6b5a5e;">Villa de Allende, Edo. de México</div>
+                </div>
+            </div>
+
+            <a href="{% url 'contacto' %}" style="display:block; text-align:center; margin-top:14px; border:1.5px solid var(--vino-profundo); color:var(--vino-profundo); padding:11px; border-radius:999px; font-weight:700; font-size:0.88rem; text-decoration:none;">
+                Más información →
+            </a>
+        </div>
+    </article>
+    {% empty %}
+    <div class="card-villa" style="padding:40px; text-align:center; grid-column:1/-1;">
+        <h3 style="font-family:Instrument Serif; color:var(--vino-profundo);">Aún no hay productos registrados</h3>
+        <p>Agrega productos desde el panel de administración.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

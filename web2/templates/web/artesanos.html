@@ -1,0 +1,41 @@
+{% extends "web/base.html" %}
+
+{% block titulo %}Artesanos | Villa 360{% endblock %}
+
+{% block contenido %}
+<div class="page-header">
+  <h2>Artesanos de Villa de Allende</h2>
+  <p>Conoce a las personas que conservan nuestras tradiciones artesanales.</p>
+</div>
+
+<div class="grid-cards">
+    {% for artesano in artesanos %}
+    <article class="card-villa">
+       {% if artesano.imagen %}
+    <img src="{{ artesano.imagen.url|cut:'.jpeg' }}.webp"
+         alt="{{ artesano.nombre }}"
+         style="height:200px; object-fit:cover;">
+       {% endif %}
+        <div class="card-villa-body">
+            <span class="badge">ARTESANO LOCAL</span>
+            <h3 style="margin-top:8px;">{{ artesano.nombre }}</h3>
+            <p>{{ artesano.descripcion }}</p>
+
+            {% if artesano.video %}
+            <div style="margin-top:18px;">
+                <div style="border-radius:16px; overflow:hidden; border:1.5px solid var(--borde); background:#000;">
+                    <video style="width:100%; height:auto; max-height:420px; display:block;" controls preload="metadata" playsinline>
+                        <source src="{{ artesano.video.url }}" type="video/mp4">
+                        Tu navegador no puede reproducir este video.
+                    </video>
+                </div>
+                <p style="font-size:0.75rem; color:var(--vino-suave); margin-top:8px; text-align:center; font-weight:600;">🎥 {{ artesano.nombre }} - Trabajo artesanal</p>
+            </div>
+            {% endif %}
+        </div>
+    </article>
+    {% empty %}
+    <p>Aún no hay artesanos registrados.</p>
+    {% endfor %}
+</div>
+{% endblock %}

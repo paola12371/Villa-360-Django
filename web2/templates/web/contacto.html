@@ -1,0 +1,214 @@
+{% extends "web/base.html" %}
+
+{% block titulo %}Contacto | Villa 360{% endblock %}
+
+{% block contenido %}
+
+<!-- ENCABEZADO -->
+<div class="page-header" style="text-align:center; max-width:700px; margin:0 auto 32px;">
+    <h2>Contacto</h2>
+    <p>Esta es la página de contacto de Villa 360. Déjanos tu mensaje y aparecerás en la comunidad.</p>
+</div>
+
+<!-- MENSAJE DE CONFIRMACION -->
+{% if enviado %}
+<div class="card-villa" style="max-width:800px; margin:0 auto 24px; padding:18px 20px; background:#f0fdf4; border-color:#bbf7d0; display:flex; gap:14px; align-items:center;">
+
+    <div style="background:#22c55e; color:white; width:40px; height:40px; border-radius:999px; display:flex; align-items:center; justify-content:center; font-size:1.2rem; flex-shrink:0;">
+        ✓
+    </div>
+
+    <div>
+        <b style="color:#15803d;">¡Gracias {{ nombre_enviado }}! Tu mensaje ya se registró.</b><br>
+        <span style="font-size:0.85rem; color:#166534;">Te responderemos muy pronto.</span>
+    </div>
+
+</div>
+{% endif %}
+
+<!-- CONTENEDOR PRINCIPAL -->
+<div style="display:grid; grid-template-columns:1fr 1.1fr; gap:28px; max-width:1100px; margin:0 auto;">
+
+    <!-- FORMULARIO PARA ENVIAR MENSAJES -->
+    <div class="card-villa" style="padding:26px; height:fit-content;">
+
+        <h3 style="font-size:1.35rem;">Envíanos un mensaje</h3>
+
+        <p style="font-size:0.9rem; margin-top:6px;">
+            Todos los campos son obligatorios.
+        </p>
+
+        <form method="POST" style="margin-top:20px; display:flex; flex-direction:column; gap:14px;">
+
+            {% csrf_token %}
+
+            <!-- NOMBRE -->
+            <div>
+                <label style="font-size:0.75rem; font-weight:700; color:var(--vino-suave); text-transform:uppercase; letter-spacing:0.05em;">
+                    Nombre
+                </label>
+
+                <input
+                    type="text"
+                    name="nombre"
+                    required
+                    placeholder="Tu nombre"
+                    style="width:100%; margin-top:6px; padding:13px 14px; border-radius:12px; border:1.5px solid var(--borde); background:var(--marfil); outline:none;"
+                >
+            </div>
+
+            <!-- CORREO -->
+            <div>
+                <label style="font-size:0.75rem; font-weight:700; color:var(--vino-suave); text-transform:uppercase; letter-spacing:0.05em;">
+                    Email
+                </label>
+
+                <input
+                    type="email"
+                    name="email"
+                    required
+                    placeholder="tu@correo.com"
+                    style="width:100%; margin-top:6px; padding:13px 14px; border-radius:12px; border:1.5px solid var(--borde); background:var(--marfil); outline:none;"
+                >
+            </div>
+
+            <!-- MENSAJE -->
+            <div>
+                <label style="font-size:0.75rem; font-weight:700; color:var(--vino-suave); text-transform:uppercase; letter-spacing:0.05em;">
+                    Mensaje
+                </label>
+
+                <textarea
+                    name="mensaje"
+                    rows="4"
+                    required
+                    placeholder="Escribe tu mensaje aquí..."
+                    style="width:100%; margin-top:6px; padding:13px 14px; border-radius:12px; border:1.5px solid var(--borde); background:var(--marfil); outline:none; resize:none;"
+                ></textarea>
+            </div>
+
+            <!-- BOTON ENVIAR -->
+            <button
+                type="submit"
+                style="background:var(--vino-profundo); color:white; border:none; padding:14px; border-radius:999px; font-weight:700; cursor:pointer;"
+            >
+                Enviar mensaje →
+            </button>
+
+        </form>
+    </div>
+
+    <!-- LISTA DE MENSAJES RECIBIDOS -->
+    <div>
+
+        <h3 style="font-family:Instrument Serif; font-size:1.6rem; color:var(--vino-profundo); margin-bottom:14px;">
+            Mensajes recibidos: {{ mensajes|length }}
+        </h3>
+
+        <div style="display:flex; flex-direction:column; gap:12px; max-height:600px; overflow-y:auto; padding-right:4px;">
+
+            {% for m in mensajes %}
+
+            <!-- TARJETA DE CADA MENSAJE -->
+            <div class="card-villa" style="padding:18px 20px;">
+
+                <div style="display:flex; justify-content:space-between; align-items:start; gap:10px;">
+
+                    <div>
+                        <b style="color:var(--vino-profundo);">
+                            {{ m.nombre }}
+                        </b>
+
+                        <div style="font-size:0.8rem; color:var(--vino-suave);">
+                            {{ m.email }}
+                        </div>
+                    </div>
+
+                    <span style="font-size:0.7rem; background:var(--rosa-beige); color:var(--vino-profundo); padding:5px 10px; border-radius:999px; font-weight:700; white-space:nowrap;">
+                        {{ m.fecha|date:"d M Y" }}
+                    </span>
+
+                </div>
+
+                <!-- CONTENIDO DEL MENSAJE -->
+                <p style="margin-top:10px; font-size:0.92rem; line-height:1.5; background:var(--marfil); border:1px solid var(--borde); padding:12px; border-radius:10px;">
+                    {{ m.mensaje }}
+                </p>
+
+                <!-- BOTON EDITAR -->
+                {% if user.is_staff %}
+
+                <a
+                    href="{% url 'editar_mensaje' m.id %}"
+                    style="display:inline-block; margin-top:12px; background:#762F43; color:white; padding:9px 18px; border-radius:20px; text-decoration:none; font-weight:600;"
+                >
+                    ✏️ Editar mensaje
+                </a>
+
+                {% endif %}
+
+            </div>
+
+            {% empty %}
+
+            <!-- CUANDO NO EXISTEN MENSAJES -->
+            <div class="card-villa" style="padding:40px; text-align:center;">
+
+                <div style="font-size:2rem;">💬</div>
+
+                <h4 style="color:var(--vino-profundo); margin-top:8px;">
+                    Todavía no hay mensajes
+                </h4>
+
+                <p>Sé el primero en escribirnos.</p>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+    </div>
+
+</div>
+
+<!-- BOTON ELIMINAR TODOS LOS COMENTARIOS -->
+{% if user.is_staff %}
+
+<form
+    method="POST"
+    action="{% url 'eliminar_todos_mensajes' %}"
+    style="margin-top:25px;"
+>
+
+    {% csrf_token %}
+
+    <button
+        type="submit"
+        onclick="return confirm('¿Estás segura de eliminar todos los mensajes?');"
+        style="background:#762F43; color:white; padding:12px 20px; border:0; border-radius:20px; cursor:pointer;"
+    >
+        🗑️ ELIMINAR TODOS LOS COMENTARIOS
+    </button>
+
+</form>
+
+{% endif %}
+
+<!-- ESTILOS -->
+<style>
+
+@media(max-width:900px){
+
+    div[style*="grid-template-columns:1fr 1.1fr"]{
+        grid-template-columns:1fr !important;
+    }
+
+}
+
+input:focus, textarea:focus{
+    border-color:var(--vino-suave) !important;
+}
+
+</style>
+
+{% endblock %}

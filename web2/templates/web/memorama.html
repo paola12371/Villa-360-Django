@@ -1,0 +1,185 @@
+{% extends 'web/base.html' %}
+
+{% block contenido %}
+<style>
+    .memorama-contenedor {
+        max-width: 950px;
+        margin: 35px auto;
+        padding: 25px;
+        text-align: center;
+    }
+
+    .memorama-contenedor h1 {
+        color: #541B2A;
+        font-size: 32px;
+    }
+
+    .memorama-contenedor p {
+        color: #66545A;
+    }
+
+    .marcador {
+        display: flex;
+        justify-content: center;
+        gap: 30px;
+        margin: 25px 0;
+        color: #541B2A;
+        font-weight: bold;
+    }
+
+    .tablero {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+        max-width: 650px;
+        margin: auto;
+    }
+
+    .tarjeta {
+        height: 130px;
+        border: none;
+        border-radius: 12px;
+        background: #541B2A;
+        color: white;
+        font-size: 35px;
+        cursor: pointer;
+        overflow: hidden;
+    }
+
+    .tarjeta img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .tarjeta:disabled {
+        cursor: default;
+    }
+
+    .boton-reiniciar {
+        margin-top: 25px;
+        padding: 12px 25px;
+        background: #762F43;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    @media (max-width: 550px) {
+        .tablero {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .tarjeta {
+            height: 105px;
+        }
+    }
+</style>
+
+<div class="memorama-contenedor">
+    <h1>Juega y conoce Villa 360</h1>
+    <p>Encuentra las 6 parejas de lugares, turisticos de Villa de Allende.</p>
+
+    <div class="marcador">
+        <span>Intentos: <span id="intentos">0</span></span>
+        <span>Parejas: <span id="parejas">0</span> / 6</span>
+    </div>
+
+    <div class="tablero" id="tablero"></div>
+
+    <h3 id="mensaje"></h3>
+
+    <button class="boton-reiniciar" onclick="iniciarJuego()">
+        Volver a jugar
+    </button>
+</div>
+
+<script>
+    const imagenes = [
+    {% for lugar in lugares %}
+    {
+        nombre: "{{ lugar.nombre|escapejs }}",
+        imagen: "{{ lugar.imagen_principal.url }}"
+    }{% if not forloop.last %},{% endif %}
+    {% endfor %}
+];
+
+    let tarjetas = [];
+    let seleccionadas = [];
+    let intentos = 0;
+    let parejas = 0;
+    let bloqueado = false;
+
+    function iniciarJuego() {
+        tarjetas = [...imagenes, ...imagenes]
+            .sort(() => Math.random() - 0.5);
+
+        seleccionadas = [];
+        intentos = 0;
+        parejas = 0;
+        bloqueado = false;
+
+        document.getElementById("intentos").textContent = 0;
+        document.getElementById("parejas").textContent = 0;
+        document.getElementById("mensaje").textContent = "";
+
+        const tablero = document.getElementById("tablero");
+        tablero.innerHTML = "";
+
+        tarjetas.forEach((tarjeta, indice) => {
+            const boton = document.createElement("button");
+            boton.className = "tarjeta";
+            boton.textContent = "?";
+
+            boton.onclick = () => voltearTarjeta(boton, tarjeta, indice);
+
+            tablero.appendChild(boton);
+        });
+    }
+
+    function voltearTarjeta(boton, tarjeta, indice) {
+        if (bloqueado || boton.disabled || seleccionadas.some(t => t.indice === indice)) {
+            return;
+        }
+
+        boton.innerHTML = tarjeta.imagen
+            ? `<img src="${tarjeta.imagen}" alt="${tarjeta.nombre}">`
+            : tarjeta.nombre;
+
+        seleccionadas.push({ boton, tarjeta, indice });
+
+        if (seleccionadas.length === 2) {
+            intentos++;
+            document.getElementById("intentos").textContent = intentos;
+
+            const [primera, segunda] = seleccionadas;
+
+            if (primera.tarjeta.nombre === segunda.tarjeta.nombre) {
+                primera.boton.disabled = true;
+                segunda.boton.disabled = true;
+                parejas++;
+
+                document.getElementById("parejas").textContent = parejas;
+                seleccionadas = [];
+
+                if (parejas === 6) {
+                    document.getElementById("mensaje").textContent =
+                        "¡Felicidades! Completaste el memorama de Villa 360.";
+                }
+            } else {
+                bloqueado = true;
+
+                setTimeout(() => {
+                    primera.boton.textContent = "?";
+                    segunda.boton.textContent = "?";
+                    seleccionadas = [];
+                    bloqueado = false;
+                }, 900);
+            }
+        }
+    }
+
+    iniciarJuego();
+</script>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Registro de Usuario</title>
+    <link rel="stylesheet" href="{% static 'web/css/estilo.css' %}">
+</head>
+<body>
+
+    <h1>Formulario de Registro</h1>
+
+    {% if error %}
+    <div style="background:#f8d7da; color:#721c24; padding:10px; border-radius:5px; margin-bottom:15px;">{{ error }}</div>
+    {% endif %}
+
+    {% if mensaje %}
+    <div style="background:#d4edda; color:#155724; padding:10px; border-radius:5px; margin-bottom:15px;">{{ mensaje }}</div>
+    {% endif %}
+
+    <form id="formRegistro" method="POST">
+        {% csrf_token %}
+        
+        <label for="nombre">Nombre completo:</label><br>
+        <input type="text" id="nombre" name="nombre" required
+               placeholder="Solo puede tener letras"
+               oninput="this.value = this.value.replace(/[0-9]/g,'')"><br><br>
+
+        <label for="curp">CURP:</label><br>
+        <input type="text" id="curp" name="curp" maxlength="18" minlength="18" placeholder="18 caracteres" required><br><br>
+
+        <label for="edad">Edad:</label><br>
+        <input type="number" id="edad" name="edad" min="1" max="120" required><br><br>
+
+        <label for="telefono">Número de teléfono:</label><br>
+        <input type="tel" id="telefono" name="telefono" required
+               maxlength="10" minlength="10"
+               placeholder="10 dígitos"
+               oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0,10)"><br><br>
+
+        <label for="localidad">Localidad:</label><br>
+        <input type="text" id="localidad" name="localidad" required><br><br>
+
+        <label for="correo">Correo electrónico:</label><br>
+        <input type="email" id="correo" name="correo" required><br><br>
+
+        <button type="submit">Enviar Registro</button>
+    </form>
+
+    <br>
+    <a href="/">Regresar al inicio</a>
+
+</body>
+</html>

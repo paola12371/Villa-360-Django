@@ -1,0 +1,66 @@
+{% extends "web/base.html" %}
+{% block titulo %}Servicios | Villa 360{% endblock %}
+
+{% block contenido %}
+<div class="page-header">
+  <h2>{{ titulo|default:"Servicios" }}</h2>
+  <p>Conoce algunos servicios disponibles en Villa de Allende para habitantes y visitantes.</p>
+</div>
+
+<div class="grid-cards">
+    {% for servicio in servicios %}
+    <article class="card-villa">
+        <div class="card-villa-body" style="padding:26px;">
+            <div style="display:flex; align-items:center; gap:14px; margin-bottom:14px;">
+                <div style="background:var(--vino-profundo); color:var(--marfil); width:48px; height:48px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:1.4rem; flex-shrink:0;">
+                    {% if "hotel" in servicio.nombre|lower or "hospedaje" in servicio.nombre|lower %}🏨
+                    {% elif "rest" in servicio.nombre|lower or "comida" in servicio.nombre|lower %}🍽️
+                    {% elif "trans" in servicio.nombre|lower or "taxi" in servicio.nombre|lower %}🚕
+                    {% elif "guia" in servicio.nombre|lower or "tour" in servicio.nombre|lower %}🗺️
+                    {% elif "salud" in servicio.nombre|lower or "medic" in servicio.nombre|lower %}🏥
+                    {% else %}✨{% endif %}
+                </div>
+                <div>
+                    <span class="badge">SERVICIO LOCAL</span>
+                    <h3 style="margin-top:2px; font-size:1.25rem;">{{ servicio.nombre|default:servicio }}</h3>
+                </div>
+            </div>
+
+            {% if servicio.descripcion %}
+                <p>{{ servicio.descripcion }}</p>
+            {% else %}
+                <p>Servicio disponible en Villa de Allende. Contacta para más información sobre horarios y disponibilidad.</p>
+            {% endif %}
+
+            {% if servicio.telefono or servicio.contacto %}
+                <div style="margin-top:16px; background:var(--marfil); border:1px solid var(--borde); border-radius:12px; padding:12px 14px; font-size:0.88rem;">
+                    <b style="color:var(--vino-suave);">📞 Contacto:</b> {{ servicio.telefono|default:servicio.contacto }}
+                </div>
+            {% endif %}
+
+            {% if servicio.ubicacion or servicio.direccion %}
+                <div style="margin-top:8px; font-size:0.85rem; color:#6b5a5e;">
+                    📍 {{ servicio.ubicacion|default:servicio.direccion }}
+                </div>
+            {% endif %}
+
+            <div style="margin-top:16px; display:flex; gap:8px;">
+                <span style="background:var(--rosa-beige); color:var(--vino-profundo); padding:6px 12px; border-radius:999px; font-size:0.75rem; font-weight:700;">VERIFICADO</span>
+                <span style="background:#FFF8F3; border:1px solid #E8D5D1; padding:6px 12px; border-radius:999px; font-size:0.75rem; font-weight:600; color:var(--vino-suave);">VILLA DE ALLENDE</span>
+            </div>
+        </div>
+    </article>
+    {% empty %}
+    <div class="card-villa" style="padding:40px; text-align:center; grid-column:1/-1;">
+        <h3 style="font-family:Instrument Serif; color:var(--vino-profundo); font-size:1.5rem;">No hay servicios registrados</h3>
+        <p>Agrega servicios desde el panel de administración.</p>
+        <div style="margin-top:16px; font-size:2.5rem;">🛠️</div>
+    </div>
+    {% endfor %}
+</div>
+
+<style>
+/* Arreglo por si tu servicio es solo string {{ servicio }} sin .nombre */
+.card-villa h3{word-break:break-word;}
+</style>
+{% endblock %}

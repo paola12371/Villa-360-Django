@@ -1,0 +1,355 @@
+{% extends "web/base.html" %}
+
+{% block titulo %}Lugares | Villa 360{% endblock %}
+
+{% block contenido %}
+
+<div class="page-header">
+    <h2>{{ titulo|default:"Lugares turísticos" }}</h2>
+    <p>Conoce los lugares turísticos de Villa de Allende.</p>
+</div>
+
+<!-- BUSCADOR -->
+<div class="buscador-lugares">
+    <input
+        type="text"
+        id="buscarLugar"
+        placeholder="🔍 Busca un lugar turístico..."
+        autocomplete="off"
+    >
+    <p id="mensajeBusqueda"></p>
+</div>
+
+<div class="grid-cards">
+
+    {% for lugar in lugares %}
+
+    <article class="card-villa tarjeta-lugar">
+
+        {% if lugar.imagen_principal %}
+        <img src="{{ lugar.imagen_principal.url|cut:'.jpeg' }}.webp"
+             alt="{{ lugar.nombre }}">
+        {% endif %}
+
+        <div class="card-villa-body">
+
+            <span class="badge">
+                {{ lugar.categoria.nombre|upper }}
+            </span>
+
+            <h3>{{ lugar.nombre }}</h3>
+
+            <p>{{ lugar.descripcion }}</p>
+
+            <!-- HORARIO Y COSTO -->
+            <div class="info-lugar">
+
+                <div>
+                    <b>🕒 Horario</b>
+                    <span>{{ lugar.horario }}</span>
+                </div>
+
+                <div>
+                    <b>💰 Costo</b>
+                    <span>{{ lugar.costo }}</span>
+                </div>
+
+            </div>
+
+            <!-- GOOGLE MAPS -->
+            {% if lugar.ubicacion_maps %}
+            <a href="{{ lugar.ubicacion_maps }}"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="btn-maps">
+                📍 Ver en Google Maps
+            </a>
+            {% endif %}
+
+            <!-- BOTÓN GALERÍA -->
+            <button type="button"
+                    class="btn-galeria"
+                    onclick="abrirGaleria('galeria-{{ lugar.id }}')">
+                🖼️ Explorar recorrido virtual
+            </button>
+
+        </div>
+
+    </article>
+
+    <!-- VENTANA EMERGENTE -->
+    <div id="galeria-{{ lugar.id }}" class="modal-galeria">
+
+        <div class="contenido-galeria">
+
+            <button type="button"
+                    class="cerrar-galeria"
+                    onclick="cerrarGaleria('galeria-{{ lugar.id }}')">
+                ✕
+            </button>
+
+            <h2>{{ lugar.nombre }}</h2>
+
+            <p>Conoce más fotografías de este lugar turístico.</p>
+
+            <div class="fotos-galeria">
+
+                {% for foto in lugar.galeria.all %}
+
+                <img src="{{ foto.imagen.url }}"
+                     alt="Fotografía de {{ lugar.nombre }}">
+
+                {% empty %}
+
+                <p>Este lugar todavía no tiene fotografías adicionales.</p>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% empty %}
+
+    <p>No hay lugares registrados todavía.</p>
+
+    {% endfor %}
+
+</div>
+
+<style>
+
+/* BUSCADOR DE LUGARES */
+.buscador-lugares {
+    max-width: 600px;
+    margin: 25px auto;
+    padding: 0 15px;
+}
+
+.buscador-lugares input {
+    width: 100%;
+    padding: 15px 20px;
+    border: 2px solid #762F43;
+    border-radius: 30px;
+    background: #FFF8F3;
+    color: #292326;
+    font-size: 16px;
+    outline: none;
+}
+
+.buscador-lugares input:focus {
+    border-color: #541B2A;
+    box-shadow: 0 0 8px #E8D5D1;
+}
+
+#mensajeBusqueda {
+    text-align: center;
+    color: #762F43;
+    margin-top: 10px;
+}
+
+/* INFORMACIÓN */
+.info-lugar {
+    margin-top: 16px;
+    background: #FFF8F3;
+    border: 1px solid #E8D5D1;
+    border-radius: 14px;
+    padding: 14px;
+    font-size: 0.85rem;
+}
+
+.info-lugar div {
+    display: flex;
+    justify-content: space-between;
+    padding: 7px 0;
+}
+
+.info-lugar b {
+    color: #762F43;
+}
+
+/* BOTÓN MAPS */
+.btn-maps {
+    display: block;
+    text-align: center;
+    margin-top: 14px;
+    background: #541B2A;
+    color: white;
+    padding: 12px;
+    border-radius: 999px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* BOTÓN GALERÍA */
+.btn-galeria {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    background: #762F43;
+    color: white;
+    padding: 12px;
+    border: none;
+    border-radius: 999px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* VENTANA EMERGENTE */
+.modal-galeria {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.80);
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+/* CONTENIDO DE GALERÍA */
+.contenido-galeria {
+    position: relative;
+    background: #FFF8F3;
+    width: 100%;
+    max-width: 850px;
+    max-height: 85vh;
+    overflow-y: auto;
+    border-radius: 20px;
+    padding: 30px;
+}
+
+.contenido-galeria h2 {
+    color: #762F43;
+    margin-bottom: 8px;
+}
+
+/* FOTOGRAFÍAS */
+.fotos-galeria {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.fotos-galeria img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.3s;
+}
+
+.fotos-galeria img:hover {
+    transform: scale(1.04);
+}
+
+/* CERRAR */
+.cerrar-galeria {
+    position: absolute;
+    top: 12px;
+    right: 15px;
+    background: #762F43;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 35px;
+    height: 35px;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+/* CELULARES */
+@media (max-width: 600px) {
+    .fotos-galeria {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .contenido-galeria {
+        padding: 20px;
+    }
+}
+
+</style>
+
+<script>
+
+// ABRIR GALERÍA
+function abrirGaleria(id) {
+    document.getElementById(id).style.display = "flex";
+    document.body.style.overflow = "hidden";
+}
+
+// CERRAR GALERÍA
+function cerrarGaleria(id) {
+    document.getElementById(id).style.display = "none";
+    document.body.style.overflow = "auto";
+}
+
+// CERRAR AL PRESIONAR FUERA DE LA VENTANA
+document.querySelectorAll(".modal-galeria").forEach(function(modal) {
+
+    modal.addEventListener("click", function(event) {
+
+        if (event.target === modal) {
+            modal.style.display = "none";
+            document.body.style.overflow = "auto";
+        }
+
+    });
+
+});
+
+// CERRAR CON ESCAPE
+document.addEventListener("keydown", function(event) {
+
+    if (event.key === "Escape") {
+
+        document.querySelectorAll(".modal-galeria").forEach(function(modal) {
+            modal.style.display = "none";
+        });
+
+        document.body.style.overflow = "auto";
+    }
+
+});
+
+// BUSCADOR DE LUGARES TURÍSTICOS
+const buscador = document.getElementById("buscarLugar");
+const tarjetas = document.querySelectorAll(".tarjeta-lugar");
+const mensaje = document.getElementById("mensajeBusqueda");
+
+buscador.addEventListener("input", function() {
+
+    const texto = buscador.value.toLowerCase().trim();
+    let encontrados = 0;
+
+    tarjetas.forEach(function(tarjeta) {
+
+        const contenido = tarjeta.textContent.toLowerCase();
+
+        if (contenido.includes(texto)) {
+            tarjeta.style.display = "";
+            encontrados++;
+        } else {
+            tarjeta.style.display = "none";
+        }
+
+    });
+
+    if (texto === "") {
+        mensaje.textContent = "";
+    } else if (encontrados === 0) {
+        mensaje.textContent = "No se encontraron lugares turísticos.";
+    } else {
+        mensaje.textContent = "Lugares encontrados: " + encontrados;
+    }
+
+});
+
+</script>
+
+{% endblock %}

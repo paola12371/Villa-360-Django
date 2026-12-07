@@ -1,0 +1,45 @@
+{% extends "web/base.html" %}
+
+{% block titulo %}Gastronomía | Villa 360{% endblock %}
+
+{% block contenido %}
+<div class="page-header">
+  <h2>Gastronomía de Villa 360</h2>
+  <p>Conoce los sabores tradicionales de Villa de Allende. Recetas que se transmiten de generación en generación.</p>
+</div>
+
+<div class="grid-cards">
+    {% for platillo in platillos %} 
+    <article class="card-villa">
+        {% if platillo.imagen %}
+            <img src="{{ platillo.imagen.url|cut:'.jpeg' }}.webp" alt="{{ platillo.nombre }}">
+        {% else %}
+            <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600" alt="{{ platillo.nombre }}">
+        {% endif %}
+
+        <div class="card-villa-body">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <span class="badge">SABOR TRADICIONAL</span>
+                <span style="font-size:1.3rem;">🍲</span>
+            </div>
+            
+            <h3>{{ platillo.nombre }}</h3>
+            <p>{{ platillo.descripcion }}</p>
+
+            <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--borde); display:flex; gap:8px; align-items:center;">
+                <div style="width:32px; height:32px; border-radius:999px; background:var(--rosa-beige); display:flex; align-items:center; justify-content:center;">📍</div>
+                <div>
+                  <div style="font-size:0.75rem; font-weight:700; color:var(--vino-profundo);">Hecho en Villa de Allende</div>
+                  <div style="font-size:0.75rem; color:#6b5a5e;">Receta tradicional</div>
+                </div>
+            </div>
+        </div>
+    </article>
+    {% empty %}
+    <div class="card-villa" style="padding:40px; text-align:center; grid-column:1/-1;">
+        <h3 style="font-family:Instrument Serif; color:var(--vino-profundo);">Aún no hay platillos registrados</h3>
+        <p>Agrega platillos desde el panel de administración.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

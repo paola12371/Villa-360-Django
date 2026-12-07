@@ -1,0 +1,28 @@
+{% extends "web/base.html" %}
+
+{% block titulo %}Editar mensaje | Villa 360{% endblock %}
+
+{% block contenido %}
+
+<h2>Editar mensaje</h2>
+
+<form method="POST">
+    {% csrf_token %}
+
+    <label>Nombre:</label>
+    <input type="text" name="nombre"
+           value="{{ mensaje.nombre }}" required>
+
+    <label>Correo:</label>
+    <input type="email" name="email"
+           value="{{ mensaje.email }}" required>
+
+    <label>Mensaje:</label>
+    <textarea name="mensaje" required>{{ mensaje.mensaje }}</textarea>
+
+    <button type="submit">Actualizar mensaje</button>
+
+    <a href="{% url 'contacto' %}">Cancelar</a>
+</form>
+
+{% endblock %}

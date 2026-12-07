@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Iniciar sesión | Villa 360</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: linear-gradient(135deg, #663d2e, #d6a56d);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .login {
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            width: 320px;
+            text-align: center;
+            box-shadow: 0 5px 20px #333;
+        }
+
+        h2 {
+            color: #663d2e;
+        }
+
+        input {
+            width: 90%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #663d2e;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="login">
+    <h2>VILLA 360</h2>
+    <p>Inicia sesión para continuar</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <input type="text" name="username"
+               placeholder="Usuario" required>
+
+        <input type="password" name="password"
+               placeholder="Contraseña" required>
+
+        {% if form.errors %}
+            <p style="color:red;">
+                Usuario o contraseña incorrectos.
+            </p>
+        {% endif %}
+
+        <button type="submit">Iniciar sesión</button>
+    </form>
+</div>
+
+</body>
+</html>

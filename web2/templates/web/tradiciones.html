@@ -1,0 +1,62 @@
+{% extends "web/base.html" %}
+
+{% block titulo %}Tradiciones | Villa 360{% endblock %}
+
+{% block contenido %}
+<div class="page-header">
+  <h2>Tradiciones y cultura de Villa de Allende</h2>
+  <p>Conoce las costumbres y expresiones culturales de nuestra comunidad que nos dan identidad.</p>
+</div>
+
+<div class="grid-cards">
+
+    {% for tradicion in tradiciones %}
+    <article class="card-villa">
+        {% if tradicion.imagen %}
+            <img src="{{ tradicion.imagen.url }}" alt="{{ tradicion.nombre }}">
+        {% else %}
+            <img src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=600" alt="{{ tradicion.nombre }}">
+        {% endif %}
+
+        <div class="card-villa-body">
+            <span class="badge">CULTURA • TRADICIÓN</span>
+            <h3>{{ tradicion.nombre }}</h3>
+            <p>{{ tradicion.descripcion }}</p>
+
+            {% if tradicion.video %}
+<div style="margin-top:18px;">
+
+    <h4>Video de la tradición</h4>
+
+    <div style="border-radius:16px; overflow:hidden; border:1.5px solid var(--borde); background:#000;">
+
+        <video
+            style="width:100%; height:220px; display:block; object-fit:cover;"
+            controls
+            preload="metadata">
+
+            <source src="{{ tradicion.video.url }}" type="video/mp4">
+
+            Tu navegador no soporta video.
+
+        </video>
+
+    </div>
+</div>
+{% endif %}
+
+            <div style="margin-top:16px; display:flex; gap:8px; flex-wrap:wrap;">
+                <span style="background:var(--marfil); border:1px solid var(--borde); color:var(--vino-profundo); padding:6px 12px; border-radius:999px; font-size:0.72rem; font-weight:700;">✨ PATRIMONIO VIVO</span>
+                <span style="background:var(--rosa-beige); color:var(--vino-profundo); padding:6px 12px; border-radius:999px; font-size:0.72rem; font-weight:700;">VILLA DE ALLENDE</span>
+            </div>
+        </div>
+    </article>
+    {% empty %}
+    <div class="card-villa" style="padding:40px; text-align:center; grid-column:1/-1;">
+        <h3 style="font-family:Instrument Serif; color:var(--vino-profundo);">Aún no hay tradiciones registradas</h3>
+        <p>Agrega tradiciones desde el panel de administración.</p>
+    </div>
+    {% endfor %}
+
+</div>
+{% endblock %}
