@@ -1,5 +1,7 @@
 {% extends "web/base.html" %}
 
+{% load static %}
+
 {% block titulo %}Lugares | Villa 360{% endblock %}
 
 {% block contenido %}
@@ -26,10 +28,24 @@
 
     <article class="card-villa tarjeta-lugar">
 
-        {% if lugar.imagen_principal %}
-        <img src="{{ lugar.imagen_principal.url|cut:'.jpeg' }}.webp"
-             alt="{{ lugar.nombre }}">
-        {% endif %}
+{% if lugar.nombre == "Plaza principal" %}
+    <img src="{% static 'lugares/plaza.webp' %}" alt="{{ lugar.nombre }}">
+
+{% elif lugar.nombre == "Mercado municipal" %}
+    <img src="{% static 'lugares/mercado.webp' %}" alt="{{ lugar.nombre }}">
+
+{% elif lugar.nombre == "La charca" %}
+    <img src="{% static 'lugares/charca.webp' %}" alt="{{ lugar.nombre }}">
+
+{% elif lugar.nombre == "Santuario de la Mariposa" %}
+    <img src="{% static 'lugares/mariposa.webp' %}" alt="{{ lugar.nombre }}">
+
+{% elif lugar.nombre == "Chalma" %}
+    <img src="{% static 'lugares/chalma.webp' %}" alt="{{ lugar.nombre }}">
+
+{% elif lugar.nombre == "Villa de Allende" %}
+    <img src="{% static 'lugares/valle_e.webp' %}" alt="{{ lugar.nombre }}">
+{% endif %}
 
         <div class="card-villa-body">
 
